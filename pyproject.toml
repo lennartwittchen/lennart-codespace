@@ -1,0 +1,153 @@
+[project]
+name = "analyst-codespace-template"
+version = "0.1.0"
+description = ""
+authors = [
+    { name = "Impuls Energy Trading GmbH", email = "daten@impuls-energy.de" }
+]
+requires-python = ">=3.14,<3.15"
+readme = "README.md"
+classifiers = [
+    # This classifier ensures that an accidental upload to PyPI won't
+    # get accepted. See:
+    #   - <https://docs.astral.sh/uv/guides/package/#preparing-your-project-for-packaging>
+    #   - <https://pypi.org/classifiers/>
+    "Private :: Do Not Upload"
+]
+dependencies = [
+    "impuls-interfaces>=3.19.1,<4.0.0",
+    "loguru>=0.7.3,<0.8.0",
+    "pydantic>=2.13.4,<3.0.0",
+    "sqlalchemy>=2.0.51,<3.0.0",
+]
+
+[dependency-groups]
+dev = [
+    {include-group = "linting"},
+    {include-group = "testing"},
+    {include-group = "type_checking"},
+    "ipykernel>=7.0.0,<8.0.0",
+    "poethepoet>=0.46.0,<0.47.0",
+]
+linting = [
+    "ruff>=0.15.17,<0.16.0",
+]
+testing = [
+    "pytest>=8.4.2,<9.0.0",
+]
+type_checking = [
+    "mypy>=2.1.0,<3.0.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.11.21,<0.12.0"]
+build-backend = "uv_build"
+
+[tool.uv]
+add-bounds = "major"
+default-groups = ["dev"]
+exclude-newer = "7 days"
+exclude-newer-package = { impuls-interfaces = false }
+
+[[tool.uv.index]]
+name = "impuls-internal"
+url = "https://impuls-energy-317582388676.d.codeartifact.eu-central-1.amazonaws.com/pypi/impuls-internal/simple"
+
+[tool.uv.sources]
+impuls-interfaces = { index = "impuls-internal" }
+
+[tool.poe.tasks]
+"_format:check" = "uv run ruff format . --check"
+"_format:fix" = "uv run ruff format ."
+
+"_ruff:check" = "uv run ruff check ."
+"_ruff:fix" = "uv run ruff check --fix ."
+
+"style:check" = { sequence = [
+    "_format:check",
+    "_ruff:check",
+], help = "Check the app code style " }
+"style:fix" = { sequence = [
+    "_format:fix",
+    "_ruff:fix",
+], help = "Check and autofix the app code style " }
+
+"_mypy" = "uv run mypy ."
+"_pytest" = "uv run pytest"
+
+test = { sequence = [
+    "style:check",
+    "_mypy",
+    "_pytest",
+], help = "Run application tests" }
+
+[tool.ruff]
+line-length = 120
+show-fixes = false
+target-version = "py314"
+
+[tool.ruff.lint]
+select = [
+    "F",
+    "E",
+    "W",
+    "I001",
+    "N",
+    "D",
+    "UP",
+    "ANN",
+    "S",
+    "BLE",
+    "B",
+    "DTZ",
+    "T20",
+] # https://beta.ruff.rs/docs/rules/
+ignore = [
+    "D203",    # incorrect-blank-line-before-class
+    "D212",    # multi-line-summary-first-line
+    "D213",    # multi-line-summary-second-line
+    "D104",    # undocumented-public-package
+    "D407",    # missing-dashed-underline-after-section
+    "D417",    # undocumented-param
+    "ANN401",  # any-type
+    "S101",    # assert
+]
+extend-select = [
+    "D204",  # incorrect-blank-line-after-class
+    "D215",  # overindented-section-underline
+    "D400",  # missing-trailing-period
+    "D401",  # non-imperative-mood
+    "D404",  # docstring-starts-with-this
+]
+
+[tool.ruff.lint.isort]
+known-first-party = []
+known-third-party = []
+section-order = [
+    "future",
+    "standard-library",
+    "third-party",
+    "first-party",
+    "local-folder",
+]
+combine-as-imports = true
+split-on-trailing-comma = false
+lines-between-types = 1
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.pytest.ini_options]
+pythonpath = [".", "src"]
+
+[tool.mypy]
+disallow_untyped_defs = true   # Enforce typing for all functions
+check_untyped_defs = true
+plugins = [
+    'pydantic.mypy',
+]
+
+[tool.pydantic-mypy]
+init_typed = true
+init_forbid_extra = true
+warn_required_dynamic_aliases = true

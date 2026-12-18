@@ -1,0 +1,10 @@
+[profile default]
+sso_session = codespace
+sso_account_id = 317582388676
+sso_role_name = ImpulsAnalyst
+region = eu-central-1
+
+[sso-session codespace]
+sso_start_url = https://impuls-energy.awsapps.com/start
+sso_region = eu-central-1
+sso_registration_scopes = sso:account:access

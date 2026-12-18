@@ -1,0 +1,42 @@
+// For format details, see https://aka.ms/devcontainer.json. For config options, see the
+// README at: https://github.com/devcontainers/templates/tree/main/src/alpine
+{
+	"name": "Python 3.14",
+	// Or use a Dockerfile or Docker Compose file. More info: https://containers.dev/guide/dockerfile
+	"image": "mcr.microsoft.com/devcontainers/python:3.14",
+	"features": {
+		"ghcr.io/devcontainers/features/python:1": {
+			"version": "none",
+			"installTools": false,
+			"installJupyterlab": true
+		},
+		"ghcr.io/devcontainers/features/aws-cli:1": {
+			"verbose": true,
+			"version": "latest"
+		},
+		"ghcr.io/tailscale/codespace/tailscale": {},
+		"ghcr.io/devcontainers-extra/features/uv:1": {
+			"version": "latest"
+		},
+		"ghcr.io/devcontainers/features/github-cli:1": {
+			"installDirectlyFromGitHubRelease": true,
+			"version": "latest"
+		}
+	},
+	"runArgs": ["--device=/dev/net/tun"],
+
+	// Features to add to the dev container. More info: https://containers.dev/features.
+	// "features": {},
+
+	// Use 'forwardPorts' to make a list of ports inside the container available locally.
+	// "forwardPorts": [],
+
+	// Install the shared AWS SSO profile for the remote user.
+	"postCreateCommand": "install -D -m 600 ${containerWorkspaceFolder}/.devcontainer/aws-config \"$HOME/.aws/config\" && uv venv --allow-existing && uv --no-config pip install --default-index https://pypi.org/simple --python .venv/bin/python 'ipykernel>=7.0.0,<8.0.0' && .venv/bin/python -m ipykernel install --user --name python-uv --display-name 'Python 3.14 (uv)'",
+
+	// Configure tool-specific properties.
+	// "customizations": {},
+
+	// More info: https://aka.ms/dev-containers-non-root.
+	"remoteUser": "vscode"
+}
